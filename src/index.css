@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply bg-fit-green text-white hover:bg-fit-dark focus:ring-fit-green;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-200;
+  }
+  
+  .btn-danger {
+    @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500;
+  }
+  
+  .card {
+    @apply bg-white rounded-xl shadow-md p-6;
+  }
+  
+  .card-header {
+    @apply flex justify-between items-center mb-4;
+  }
+  
+  .card-title {
+    @apply text-xl font-semibold text-gray-900;
+  }
+  
+  .metric-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .metric-badge-power {
+    @apply bg-orange-100 text-orange-800;
+  }
+  
+  .metric-badge-speed {
+    @apply bg-blue-100 text-blue-800;
+  }
+  
+  .metric-badge-heartrate {
+    @apply bg-red-100 text-red-800;
+  }
+  
+  .metric-badge-cadence {
+    @apply bg-purple-100 text-purple-800;
+  }
+  
+  .metric-badge-altitude {
+    @apply bg-green-100 text-green-800;
+  }
+  
+  .metric-badge-distance {
+    @apply bg-teal-100 text-teal-800;
+  }
+}
+
+@layer utilities {
+  .text-fit-green {
+    color: #006400;
+  }
+  
+  .bg-fit-green {
+    background-color: #006400;
+  }
+  
+  .hover\:bg-fit-dark:hover {
+    background-color: #004d00;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Animation for loading */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Smooth transitions */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
