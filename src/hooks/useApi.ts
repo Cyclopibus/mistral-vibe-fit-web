@@ -1,23 +1,44 @@
 import { useState, useCallback, useEffect } from 'react';
 import * as api from '../services/api';
+import {
+  ActivityData,
+  ActivitiesResponse,
+  StatsResponse,
+  TrendsResponse,
+  BikeMetrics,
+  UploadResponse,
+  HealthCheckResponse,
+  StatsQueryParams,
+  TrendsQueryParams,
+  ActivitiesQueryParams,
+  UseApiReturn,
+  UseActivitiesReturn,
+  UseActivityReturn,
+  UseStatsReturn,
+  UseTrendsReturn,
+  UseBikeMetricsReturn,
+  UseUploadReturn,
+  UseHealthCheckReturn,
+  UseAvailableMetricsReturn,
+} from '../types';
 
 /**
  * Custom hook for API data fetching with loading and error states
  */
-export const useApi = () => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [data, setData] = useState(null);
+export const useApi = <T,>(): UseApiReturn<T> => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<T | null>(null);
 
-  const fetchData = useCallback(async (apiCall, params = {}) => {
+  const fetchData = useCallback(async (apiCall: () => Promise<T>, params: any = {}) => {
     setLoading(true);
     setError(null);
     
     try {
-      const result = await apiCall(params);
+      const result: T = await apiCall(params);
       setData(result);
       return result;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'An error occurred');
       throw err;
     } finally {
@@ -43,27 +64,35 @@ export const useApi = () => {
 /**
  * Hook for fetching activities list
  */
-export const useActivities = (initialParams = {}) => {
-  const [activities, setActivities] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [totalCount, setTotalCount] = useState(0);
-  const [params, setParams] = useState(initialParams);
+export const useActivities = (initialParams: ActivitiesQueryParams = {}): UseActivitiesReturn => {
+  const [activities, setActivities] = useState<ActivityData[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [params, setParams] = useState<ActivitiesQueryParams>(initialParams);
 
-  const fetchActivities = useCallback(async (newParams = {}) => {
+  const fetchActivities = useCallback(async (newParams: ActivitiesQueryParams = {}) => {
     setLoading(true);
     setError(null);
     
     try {
-      const mergedParams = { ...params, ...newParams };
-      const response = await api.getActivities(mergedParams);
+      const mergedParams: ActivitiesQueryParams = { ...params, ...newParams };
+      const response: ActivitiesResponse = await api.getActivities(mergedParams);
       
-      setActivities(response.activities || []);
+      // Transform activities to include full data structure
+      const activitiesWithData: ActivityData[] = response.activities.map(act => ({
+        activity: act,
+        sessions: [],
+        laps: [],
+        records: []
+      }));
+      
+      setActivities(activitiesWithData);
       setTotalCount(response.total_count || 0);
       setParams(mergedParams);
       
       return response;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch activities');
       throw err;
     } finally {
@@ -93,10 +122,10 @@ export const useActivities = (initialParams = {}) => {
 /**
  * Hook for fetching a single activity
  */
-export const useActivity = (activityId) => {
-  const [activity, setActivity] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useActivity = (activityId: string | undefined): UseActivityReturn => {
+  const [activity, setActivity] = useState<ActivityData | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchActivity = useCallback(async () => {
     if (!activityId) {
@@ -108,10 +137,10 @@ export const useActivity = (activityId) => {
     setError(null);
     
     try {
-      const data = await api.getActivity(activityId);
+      const data: ActivityData = await api.getActivity(parseInt(activityId));
       setActivity(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch activity');
       throw err;
     } finally {
@@ -136,20 +165,20 @@ export const useActivity = (activityId) => {
 /**
  * Hook for fetching statistics
  */
-export const useStats = () => {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useStats = (): UseStatsReturn => {
+  const [stats, setStats] = useState<StatsResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchStats = useCallback(async (params = {}) => {
+  const fetchStats = useCallback(async (params: StatsQueryParams = {}) => {
     setLoading(true);
     setError(null);
     
     try {
-      const data = await api.getStats(params);
+      const data: StatsResponse = await api.getStats(params);
       setStats(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch statistics');
       throw err;
     } finally {
@@ -168,20 +197,20 @@ export const useStats = () => {
 /**
  * Hook for fetching trends
  */
-export const useTrends = () => {
-  const [trends, setTrends] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useTrends = (): UseTrendsReturn => {
+  const [trends, setTrends] = useState<TrendsResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchTrends = useCallback(async (params = {}) => {
+  const fetchTrends = useCallback(async (params: TrendsQueryParams = {}) => {
     setLoading(true);
     setError(null);
     
     try {
-      const data = await api.getTrends(params);
+      const data: TrendsResponse = await api.getTrends(params);
       setTrends(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch trends');
       throw err;
     } finally {
@@ -200,10 +229,10 @@ export const useTrends = () => {
 /**
  * Hook for fetching bike metrics
  */
-export const useBikeMetrics = (activityId) => {
-  const [metrics, setMetrics] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useBikeMetrics = (activityId: string | undefined): UseBikeMetricsReturn => {
+  const [metrics, setMetrics] = useState<BikeMetrics | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchBikeMetrics = useCallback(async () => {
     if (!activityId) {
@@ -215,10 +244,10 @@ export const useBikeMetrics = (activityId) => {
     setError(null);
     
     try {
-      const data = await api.getBikeMetrics(activityId);
+      const data: BikeMetrics = await api.getBikeMetrics(parseInt(activityId));
       setMetrics(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch bike metrics');
       throw err;
     } finally {
@@ -243,21 +272,21 @@ export const useBikeMetrics = (activityId) => {
 /**
  * Hook for uploading FIT files
  */
-export const useUpload = () => {
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState(null);
-  const [result, setResult] = useState(null);
+export const useUpload = (): UseUploadReturn => {
+  const [uploading, setUploading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<UploadResponse | null>(null);
 
-  const upload = useCallback(async (file) => {
+  const upload = useCallback(async (file: File) => {
     setUploading(true);
     setError(null);
     setResult(null);
     
     try {
-      const data = await api.uploadFitFile(file);
+      const data: UploadResponse = await api.uploadFitFile(file);
       setResult(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to upload file');
       throw err;
     } finally {
@@ -282,20 +311,20 @@ export const useUpload = () => {
 /**
  * Hook for checking API health
  */
-export const useHealthCheck = () => {
-  const [healthy, setHealthy] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useHealthCheck = (): UseHealthCheckReturn => {
+  const [healthy, setHealthy] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const checkHealth = useCallback(async () => {
     setLoading(true);
     setError(null);
     
     try {
-      const data = await api.healthCheck();
+      const data: HealthCheckResponse = await api.healthCheck();
       setHealthy(data.status === 'healthy');
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'API is not responding');
       setHealthy(false);
       throw err;
@@ -319,10 +348,10 @@ export const useHealthCheck = () => {
 /**
  * Hook for getting available metrics
  */
-export const useAvailableMetrics = (activityId) => {
-  const [metrics, setMetrics] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const useAvailableMetrics = (activityId: string | undefined): any => {
+  const [metrics, setMetrics] = useState<string[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchMetrics = useCallback(async () => {
     if (!activityId) {
@@ -334,10 +363,10 @@ export const useAvailableMetrics = (activityId) => {
     setError(null);
     
     try {
-      const data = await api.getActivityMetrics(activityId);
+      const data: string[] = await api.getActivityMetrics(parseInt(activityId));
       setMetrics(data);
       return data;
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Failed to fetch available metrics');
       throw err;
     } finally {

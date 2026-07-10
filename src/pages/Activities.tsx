@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { useActivities, useHealthCheck } from '../hooks/useApi';
 import ActivityCard from '../components/ActivityCard';
 import FilterBar from '../components/FilterBar';
-import { Plus, Search, Calendar, Activity, TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
+import { Plus, Search, Calendar, Activity as ActivityIcon, TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
 import { formatDate, formatDistance, formatDuration } from '../utils/formatters';
+import { Filters, Activity } from '../types';
 
-const Activities = () => {
+const Activities: React.FC = () => {
   const { activities, loading, totalCount, fetchActivities, refresh } = useActivities({
     limit: 20,
     offset: 0,
@@ -14,28 +15,28 @@ const Activities = () => {
   
   const { healthy } = useHealthCheck();
   
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState({
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [filters, setFilters] = useState<Filters>({
     startDate: '',
     endDate: '',
     activityType: '',
   });
-  const [sortBy, setSortBy] = useState('date');
-  const [sortDirection, setSortDirection] = useState('desc');
-  const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(20);
+  const [sortBy, setSortBy] = useState<'date' | 'distance' | 'duration'>('date');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(20);
 
   // Get available activity types
-  const activityTypes = [...new Set(activities.map(a => a.activity_type).filter(Boolean))];
+  const activityTypes: string[] = [...new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))];
 
   // Filter and sort activities
   const filteredActivities = activities
-    .filter(activity => {
+    .filter((activity: any) => {
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
-        const activityType = (activity.activity_type || '').toLowerCase();
-        const activityId = activity.id.toString();
+        const activityType = (activity.activity.activity_type || '').toLowerCase();
+        const activityId = activity.activity.id.toString();
         
         if (!activityType.includes(query) && !activityId.includes(query)) {
           return false;
@@ -45,56 +46,56 @@ const Activities = () => {
       // Date filters
       if (filters.startDate) {
         const startDate = new Date(filters.startDate);
-        const activityDate = new Date(activity.start_time);
+        const activityDate = new Date(activity.activity.start_time || '');
         if (activityDate < startDate) return false;
       }
       
       if (filters.endDate) {
         const endDate = new Date(filters.endDate);
         endDate.setHours(23, 59, 59, 999);
-        const activityDate = new Date(activity.start_time);
+        const activityDate = new Date(activity.activity.start_time || '');
         if (activityDate > endDate) return false;
       }
       
       // Activity type filter
-      if (filters.activityType && activity.activity_type !== filters.activityType) {
+      if (filters.activityType && activity.activity.activity_type !== filters.activityType) {
         return false;
       }
       
       return true;
     })
-    .sort((a, b) => {
+    .sort((a: any, b: any) => {
       switch (sortBy) {
         case 'date':
           return sortDirection === 'desc' 
-            ? new Date(b.start_time) - new Date(a.start_time)
-            : new Date(a.start_time) - new Date(b.start_time);
+            ? new Date(b.activity.start_time || '').getTime() - new Date(a.activity.start_time || '').getTime()
+            : new Date(a.activity.start_time || '').getTime() - new Date(b.activity.start_time || '').getTime();
         case 'distance':
           return sortDirection === 'desc'
-            ? (b.total_distance || 0) - (a.total_distance || 0)
-            : (a.total_distance || 0) - (b.total_distance || 0);
+            ? (b.activity.total_distance || 0) - (a.activity.total_distance || 0)
+            : (a.activity.total_distance || 0) - (b.activity.total_distance || 0);
         case 'duration':
           return sortDirection === 'desc'
-            ? (b.duration || 0) - (a.duration || 0)
-            : (a.duration || 0) - (b.duration || 0);
+            ? (b.activity.duration || 0) - (a.activity.duration || 0)
+            : (a.activity.duration || 0) - (b.activity.duration || 0);
         default:
           return 0;
       }
     });
 
   // Pagination
-  const totalPages = Math.ceil(filteredActivities.length / itemsPerPage);
-  const paginatedActivities = filteredActivities.slice(
+  const totalPages: number = Math.ceil(filteredActivities.length / itemsPerPage);
+  const paginatedActivities: any[] = filteredActivities.slice(
     (page - 1) * itemsPerPage,
     page * itemsPerPage
   );
 
-  const handleFilterChange = (newFilters) => {
+  const handleFilterChange = (newFilters: Filters): void => {
     setFilters(newFilters);
     setPage(1); // Reset to first page when filters change
   };
 
-  const handleSort = (newSortBy) => {
+  const handleSort = (newSortBy: 'date' | 'distance' | 'duration'): void => {
     if (sortBy === newSortBy) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -103,7 +104,7 @@ const Activities = () => {
     }
   };
 
-  const getSortIcon = (column) => {
+  const getSortIcon = (column: 'date' | 'distance' | 'duration'): React.ReactNode => {
     if (sortBy !== column) return null;
     return sortDirection === 'asc' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />;
   };
@@ -203,7 +204,7 @@ const Activities = () => {
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
             >
-              <Activity className="w-4 h-4" />
+              <ActivityIcon className="w-4 h-4" />
               <span>Distance</span>
               {getSortIcon('distance')}
             </button>
@@ -231,17 +232,17 @@ const Activities = () => {
         </div>
       ) : paginatedActivities.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {paginatedActivities.map(activity => (
+          {paginatedActivities.map((activity: any) => (
             <ActivityCard
-              key={activity.id}
-              activity={activity}
+              key={activity.activity.id}
+              activity={activity.activity}
             />
           ))}
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Activity className="w-8 h-8 text-gray-400" />
+            <ActivityIcon className="w-8 h-8 text-gray-400" />
           </div>
           <h3 className="font-semibold text-gray-900 mb-2">No activities found</h3>
           <p className="text-gray-500 text-sm">

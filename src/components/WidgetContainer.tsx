@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Settings, X, Plus } from 'lucide-react';
+import { Eye, EyeOff, Settings, X } from 'lucide-react';
+import { WidgetContainerProps } from '../types';
 
-const WidgetContainer = ({
+const WidgetContainer: React.FC<WidgetContainerProps> = ({
   children,
   title,
   widgetId,
@@ -13,7 +14,7 @@ const WidgetContainer = ({
   className = '',
   headerActions,
 }) => {
-  const [showSettings, setShowSettings] = useState(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
 
   if (!isVisible) {
     return null;
@@ -75,8 +76,14 @@ const WidgetContainer = ({
 };
 
 // Widget selector for adding new widgets
-const WidgetSelector = ({ availableWidgets, onAddWidget, className = '' }) => {
-  const [isOpen, setIsOpen] = useState(false);
+interface WidgetSelectorProps {
+  availableWidgets: Array<{ id: string; name: string }>;
+  onAddWidget: (widgetId: string) => void;
+  className?: string;
+}
+
+const WidgetSelector: React.FC<WidgetSelectorProps> = ({ availableWidgets, onAddWidget, className = '' }) => {
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
   if (!availableWidgets || availableWidgets.length === 0) {
     return null;
@@ -88,7 +95,6 @@ const WidgetSelector = ({ availableWidgets, onAddWidget, className = '' }) => {
         onClick={() => setIsOpen(!isOpen)}
         className="btn btn-secondary w-full justify-center"
       >
-        <Plus className="w-4 h-4 mr-2" />
         Add Widget
       </button>
       

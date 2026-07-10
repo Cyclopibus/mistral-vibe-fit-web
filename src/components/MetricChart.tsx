@@ -14,8 +14,9 @@ import {
   Legend,
 } from 'recharts';
 import { formatMetricValue, getMetricDisplayName, getMetricUnit } from '../utils/formatters';
+import { MetricChartProps, MetricChartData, MetricType } from '../types';
 
-const MetricChart = ({
+const MetricChart: React.FC<MetricChartProps> = ({
   data,
   metric,
   type = 'line',
@@ -36,18 +37,18 @@ const MetricChart = ({
     );
   }
 
-  const displayName = title || getMetricDisplayName(metric);
-  const unit = getMetricUnit(metric);
+  const displayName: string = title || getMetricDisplayName(metric as MetricType);
+  const unit: string = getMetricUnit(metric as MetricType);
 
   // Format data for chart
-  const chartData = data.map((item, index) => ({
+  const chartData: MetricChartData[] = data.map((item, index) => ({
     ...item,
-    name: item.timestamp || item.time || index,
-    value: item[metric] || item.value,
+    name: item.timestamp || item.time || index.toString(),
+    value: item[metric as string] || item.value,
   }));
 
   // Custom tooltip
-  const CustomTooltip = ({ active, payload, label }) => {
+  const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
     if (!active || !payload || payload.length === 0) return null;
     
     const item = payload[0];
@@ -57,14 +58,14 @@ const MetricChart = ({
       <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
         <p className="text-sm font-medium text-gray-900">{label}</p>
         <p className="text-sm text-gray-600">
-          {displayName}: {formatMetricValue(metric, value)}
+          {displayName}: {formatMetricValue(metric as MetricType, value)}
         </p>
       </div>
     );
   };
 
   // Format X-axis tick
-  const formatXAxis = (tick) => {
+  const formatXAxis = (tick: any): string => {
     if (typeof tick === 'string') {
       // If it's a date string, shorten it
       if (tick.includes('T')) {
@@ -72,16 +73,16 @@ const MetricChart = ({
       }
       return tick;
     }
-    return tick;
+    return tick.toString();
   };
 
   // Format Y-axis tick
-  const formatYAxis = (tick) => {
-    return formatMetricValue(metric, tick);
+  const formatYAxis = (tick: any): string => {
+    return formatMetricValue(metric as MetricType, tick);
   };
 
   // Choose chart type
-  const renderChart = () => {
+  const renderChart = (): React.ReactNode => {
     switch (type) {
       case 'bar':
         return (
@@ -95,7 +96,7 @@ const MetricChart = ({
             <YAxis
               tickFormatter={formatYAxis}
               tick={{ fontSize: 12, fill: '#6b7280' }}
-              domain={['dataMin * 0.95', 'dataMax * 1.05']}
+              domain={['dataMin * 0.95', 'dataMax * 1.05'] as any}
             />
             <Tooltip content={<CustomTooltip />} />
             {showLegend && <Legend />}
@@ -126,7 +127,7 @@ const MetricChart = ({
             <YAxis
               tickFormatter={formatYAxis}
               tick={{ fontSize: 12, fill: '#6b7280' }}
-              domain={['dataMin * 0.95', 'dataMax * 1.05']}
+              domain={['dataMin * 0.95', 'dataMax * 1.05'] as any}
             />
             <Tooltip content={<CustomTooltip />} />
             {showLegend && <Legend />}
@@ -154,7 +155,7 @@ const MetricChart = ({
             <YAxis
               tickFormatter={formatYAxis}
               tick={{ fontSize: 12, fill: '#6b7280' }}
-              domain={['dataMin * 0.95', 'dataMax * 1.05']}
+              domain={['dataMin * 0.95', 'dataMax * 1.05'] as any}
             />
             <Tooltip content={<CustomTooltip />} />
             {showLegend && <Legend />}

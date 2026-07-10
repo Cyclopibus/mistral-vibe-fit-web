@@ -5,12 +5,13 @@ import MetricChart from '../components/MetricChart';
 import FilterBar from '../components/FilterBar';
 import { TrendingUp, TrendingDown, Calendar, Activity, Clock } from 'lucide-react';
 import { formatDate } from '../utils/formatters';
+import { TrendsResponse, Filters, MetricChartData, TrendDataPoint } from '../types';
 
-const Trends = () => {
+const Trends: React.FC = () => {
   const { trends, loading, error, fetchTrends } = useTrends();
   const { healthy } = useHealthCheck();
   
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     startDate: '',
     endDate: '',
     activityType: '',
@@ -18,13 +19,13 @@ const Trends = () => {
     timeWindow: 'daily',
   });
 
-  const [selectedMetrics, setSelectedMetrics] = useLocalStorage(
-    'trends-selected-metrics',
+  const [selectedMetrics, setSelectedMetrics] = useLocalStorage<string[]>
+    ('trends-selected-metrics',
     ['power', 'speed', 'heart_rate']
   );
 
   // Available metrics
-  const availableMetrics = [
+  const availableMetrics: Array<{ id: string; name: string; color: string }> = [
     { id: 'power', name: 'Power', color: '#006400' },
     { id: 'speed', name: 'Speed', color: '#3b82f6' },
     { id: 'heart_rate', name: 'Heart Rate', color: '#ef4444' },
@@ -34,7 +35,7 @@ const Trends = () => {
   ];
 
   // Available time windows
-  const timeWindows = [
+  const timeWindows: Array<{ id: string; name: string }> = [
     { id: 'daily', name: 'Daily' },
     { id: 'weekly', name: 'Weekly' },
     { id: 'monthly', name: 'Monthly' },
@@ -47,18 +48,18 @@ const Trends = () => {
       end_date: filters.endDate,
       activity_type: filters.activityType,
       metric: filters.metric,
-      time_window: filters.timeWindow,
+      time_window: filters.timeWindow as 'daily' | 'weekly' | 'monthly',
     });
   }, [filters, fetchTrends]);
 
-  const handleFilterChange = (newFilters) => {
+  const handleFilterChange = (newFilters: Filters): void => {
     setFilters(prev => ({
       ...prev,
       ...newFilters,
     }));
   };
 
-  const toggleMetric = (metricId) => {
+  const toggleMetric = (metricId: string): void => {
     setSelectedMetrics(prev => {
       if (prev.includes(metricId)) {
         return prev.filter(m => m !== metricId);
@@ -67,7 +68,7 @@ const Trends = () => {
     });
   };
 
-  const handleTimeWindowChange = (window) => {
+  const handleTimeWindowChange = (window: string): void => {
     setFilters(prev => ({
       ...prev,
       timeWindow: window,
@@ -75,29 +76,29 @@ const Trends = () => {
   };
 
   // Format trends data for chart
-  const formatTrendsData = () => {
+  const formatTrendsData = (): MetricChartData[] => {
     if (!trends || !trends.data) return [];
     
-    return Object.entries(trends.data).map(([date, data]) => ({
+    return Object.entries(trends.data).map(([date, data]: [string, TrendDataPoint]) => ({
       date,
       ...data,
     }));
   };
 
   // Get trend direction
-  const getTrendDirection = (data) => {
+  const getTrendDirection = (data: MetricChartData[]): 'up' | 'down' | 'neutral' => {
     if (!data || data.length < 2) return 'neutral';
     
-    const first = data[0]?.mean || 0;
-    const last = data[data.length - 1]?.mean || 0;
+    const first: number = data[0]?.mean || 0;
+    const last: number = data[data.length - 1]?.mean || 0;
     
     if (last > first * 1.05) return 'up';
     if (last < first * 0.95) return 'down';
     return 'neutral';
   };
 
-  const trendData = formatTrendsData();
-  const trendDirection = getTrendDirection(trendData);
+  const trendData: MetricChartData[] = formatTrendsData();
+  const trendDirection: 'up' | 'down' | 'neutral' = getTrendDirection(trendData);
 
   if (!healthy) {
     return (
@@ -188,7 +189,7 @@ const Trends = () => {
       {trends && trends.data && Object.keys(trends.data).length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            {filters.metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} Trend
+            {filters.metric?.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())} Trend
           </h3>
           
           <div className="flex items-center justify-between mb-6">
@@ -217,7 +218,7 @@ const Trends = () => {
           <div className="mb-6">
             <MetricChart
               data={trendData}
-              metric={filters.metric}
+              metric={filters.metric as any}
               type="area"
               height={300}
             />
@@ -229,7 +230,7 @@ const Trends = () => {
               <p className="text-sm text-gray-500 mb-1">Average</p>
               <p className="text-2xl font-bold text-gray-900">
                 {trendData.length > 0 
-                  ? trendData.reduce((sum, d) => sum + (d.mean || 0), 0) / trendData.length
+                  ? (trendData.reduce((sum: number, d: any) => sum + (d.mean || 0), 0) / trendData.length).toFixed(2)
                   : 'N/A'}
               </p>
             </div>
@@ -237,7 +238,7 @@ const Trends = () => {
               <p className="text-sm text-gray-500 mb-1">Highest</p>
               <p className="text-2xl font-bold text-gray-900">
                 {trendData.length > 0 
-                  ? Math.max(...trendData.map(d => d.max || 0))
+                  ? Math.max(...trendData.map((d: any) => d.max || 0))
                   : 'N/A'}
               </p>
             </div>
@@ -245,7 +246,7 @@ const Trends = () => {
               <p className="text-sm text-gray-500 mb-1">Lowest</p>
               <p className="text-2xl font-bold text-gray-900">
                 {trendData.length > 0 
-                  ? Math.min(...trendData.map(d => d.min || 0))
+                  ? Math.min(...trendData.map((d: any) => d.min || 0))
                   : 'N/A'}
               </p>
             </div>
@@ -264,12 +265,12 @@ const Trends = () => {
             {selectedMetrics.map(metric => (
               <div key={metric} className="space-y-2">
                 <h4 className="font-medium text-gray-700">
-                  {metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  {metric.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                 </h4>
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <MetricChart
                     data={formatTrendsData()}
-                    metric={metric}
+                    metric={metric as any}
                     type="line"
                     height={200}
                   />

@@ -6,26 +6,27 @@ import MetricChart from '../components/MetricChart';
 import MetricList from '../components/MetricList';
 import { ArrowLeft, Calendar, Clock, MapPin, TrendingUp, TrendingDown, Download, Share2 } from 'lucide-react';
 import { formatDate, formatDistance, formatDuration, formatSpeed, formatPower, formatHeartRate, formatCadence, formatAltitude } from '../utils/formatters';
+import { ActivityData, BikeMetrics, StatsQueryParams, MetricChartData, Record, Session, Lap } from '../types';
 
-const ActivityDetail = () => {
-  const { id } = useParams();
+const ActivityDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { activity, loading: activityLoading, error: activityError } = useActivity(id);
   const { metrics: bikeMetrics, loading: bikeMetricsLoading } = useBikeMetrics(id);
   const { stats, loading: statsLoading, fetchStats } = useStats();
   const { healthy } = useHealthCheck();
   
-  const [viewMode, setViewMode] = useState('both');
-  const [selectedMetric, setSelectedMetric] = useState('power');
+  const [viewMode, setViewMode] = useState<'list' | 'graph' | 'both'>('both');
+  const [selectedMetric, setSelectedMetric] = useState<string>('power');
 
   // Fetch stats for this activity
   useEffect(() => {
     if (id) {
-      fetchStats({ activity_type: activity?.activity?.activity_type, metric: selectedMetric });
+      fetchStats({ activity_type: activity?.activity?.activity_type || undefined, metric: selectedMetric });
     }
   }, [id, selectedMetric, activity?.activity?.activity_type, fetchStats]);
 
-  const handleMetricChange = (metric) => {
+  const handleMetricChange = (metric: string): void => {
     setSelectedMetric(metric);
   };
 
@@ -68,42 +69,42 @@ const ActivityDetail = () => {
     );
   }
 
-  const activityData = activity.activity;
-  const sessions = activity.sessions || [];
-  const laps = activity.laps || [];
-  const records = activity.records || [];
+  const activityData: any = activity.activity;
+  const sessions: Session[] = activity.sessions || [];
+  const laps: Lap[] = activity.laps || [];
+  const records: Record[] = activity.records || [];
 
   // Calculate statistics from records
-  const getRecordStats = (metric) => {
-    const values = records
-      .map(r => r[metric])
-      .filter(v => v !== null && v !== undefined);
+  const getRecordStats = (metric: string): { min: number; max: number; avg: number; count: number } | null => {
+    const values: number[] = records
+      .map((r: Record) => r[metric as keyof Record] as number)
+      .filter((v: number | null): v is number => v !== null && v !== undefined);
     
     if (values.length === 0) return null;
     
     return {
       min: Math.min(...values),
       max: Math.max(...values),
-      avg: values.reduce((a, b) => a + b, 0) / values.length,
+      avg: values.reduce((a: number, b: number) => a + b, 0) / values.length,
       count: values.length,
     };
   };
 
   // Prepare chart data from records
-  const getChartData = (metric) => {
+  const getChartData = (metric: string): MetricChartData[] => {
     return records
-      .filter(r => r[metric] !== null && r[metric] !== undefined)
-      .map((record, index) => ({
+      .filter((r: Record) => r[metric as keyof Record] !== null && r[metric as keyof Record] !== undefined)
+      .map((record: Record, index: number) => ({
         timestamp: record.timestamp,
-        [metric]: record[metric],
+        [metric]: record[metric as keyof Record] as number,
         index,
       }));
   };
 
   // Available metrics from records
-  const availableMetrics = Object.keys(records[0] || {})
-    .filter(key => key !== 'id' && key !== 'timestamp')
-    .filter(key => records.some(r => r[key] !== null && r[key] !== undefined));
+  const availableMetrics: string[] = Object.keys(records[0] || {})
+    .filter((key: string) => key !== 'id' && key !== 'timestamp')
+    .filter((key: string) => records.some((r: Record) => r[key as keyof Record] !== null && r[key as keyof Record] !== undefined));
 
   return (
     <div className="space-y-6">
@@ -237,7 +238,7 @@ const ActivityDetail = () => {
             >
               {availableMetrics.map(metric => (
                 <option key={metric} value={metric}>
-                  {metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  {metric.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                 </option>
               ))}
             </select>
@@ -251,11 +252,11 @@ const ActivityDetail = () => {
         {(viewMode === 'graph' || viewMode === 'both') && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              {selectedMetric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} Over Time
+              {selectedMetric.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())} Over Time
             </h3>
             <MetricChart
               data={getChartData(selectedMetric)}
-              metric={selectedMetric}
+              metric={selectedMetric as any}
               type="line"
               height={300}
             />
@@ -266,7 +267,7 @@ const ActivityDetail = () => {
         {(viewMode === 'list' || viewMode === 'both') && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              {selectedMetric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} Statistics
+              {selectedMetric.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())} Statistics
             </h3>
             <MetricList
               data={records}
@@ -282,9 +283,9 @@ const ActivityDetail = () => {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Sessions ({sessions.length})</h3>
           <div className="space-y-4">
-            {sessions.map(session => (
+            {sessions.map((session: Session) => (
               <div
-                key={session.id || session.session_id}
+                key={session.id || session.session_id || ''}
                 className="p-4 bg-gray-50 rounded-lg"
               >
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -341,8 +342,8 @@ const ActivityDetail = () => {
                 </tr>
               </thead>
               <tbody>
-                {laps.map((lap, index) => (
-                  <tr key={lap.id || lap.lap_id} className="border-b border-gray-100 hover:bg-gray-50">
+                {laps.map((lap: Lap, index: number) => (
+                  <tr key={lap.id || lap.lap_id || index} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-3 px-4">{index + 1}</td>
                     <td className="py-3 px-4">{lap.intensity || 'N/A'}</td>
                     <td className="text-right py-3 px-4">{formatDistance(lap.total_distance)}</td>

@@ -6,26 +6,27 @@ import MetricChart from '../components/MetricChart';
 import MetricList from '../components/MetricList';
 import FilterBar from '../components/FilterBar';
 import WidgetContainer from '../components/WidgetContainer';
-import { Zap, Gauge, Heart, RotateCw, Mountain, Road, Clock, Settings } from 'lucide-react';
+import { Zap, Gauge, Heart, RotateCw, Mountain, Road, Clock, Settings, Activity } from 'lucide-react';
 import { formatDistance, formatDuration, formatSpeed, formatPower } from '../utils/formatters';
+import { WidgetVisibility, Activity, MetricChartData, Filters } from '../types';
 
-const Dashboard = () => {
+const Dashboard: React.FC = () => {
   const { activities, loading: activitiesLoading, fetchActivities } = useActivities();
   const { stats, loading: statsLoading, fetchStats } = useStats();
   const { healthy } = useHealthCheck();
   
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     startDate: '',
     endDate: '',
     activityType: '',
     metric: 'power',
   });
   
-  const [selectedActivityId, setSelectedActivityId] = useState(null);
-  const [viewMode, setViewMode] = useState('both'); // 'list', 'graph', or 'both'
+  const [selectedActivityId, setSelectedActivityId] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'graph' | 'both'>('both');
   
   // Widget visibility state
-  const [widgets, setWidgets] = useLocalStorage('dashboard-widgets', {
+  const [widgets, setWidgets] = useLocalStorage<WidgetVisibility>('dashboard-widgets', {
     summary: true,
     power: true,
     speed: true,
@@ -35,7 +36,7 @@ const Dashboard = () => {
     recentActivities: true,
   });
 
-  const toggleWidget = (widgetId) => {
+  const toggleWidget = (widgetId: string): void => {
     setWidgets(prev => ({
       ...prev,
       [widgetId]: !prev[widgetId]
@@ -60,7 +61,12 @@ const Dashboard = () => {
   }, [filters, fetchActivities, fetchStats]);
 
   // Calculate summary statistics
-  const getSummaryStats = () => {
+  const getSummaryStats = (): {
+    totalActivities: number;
+    totalDistance: number;
+    totalDuration: number;
+    avgPower: number;
+  } => {
     if (activitiesLoading || activities.length === 0) {
       return {
         totalActivities: 0,
@@ -70,8 +76,8 @@ const Dashboard = () => {
       };
     }
 
-    const totalDistance = activities.reduce((sum, a) => sum + (a.total_distance || 0), 0);
-    const totalDuration = activities.reduce((sum, a) => sum + (a.duration || 0), 0);
+    const totalDistance: number = activities.reduce((sum: number, a: any) => sum + (a.activity.total_distance || 0), 0);
+    const totalDuration: number = activities.reduce((sum: number, a: any) => sum + (a.activity.duration || 0), 0);
     
     return {
       totalActivities: activities.length,
@@ -84,25 +90,25 @@ const Dashboard = () => {
   const summary = getSummaryStats();
 
   // Prepare chart data from activities
-  const getChartData = (metric) => {
+  const getChartData = (metric: string): MetricChartData[] => {
     if (!activities || activities.length === 0) return [];
     
-    return activities.map(activity => ({
-      timestamp: activity.start_time,
-      [metric]: activity[metric] || 0,
-      name: new Date(activity.start_time).toLocaleDateString(),
+    return activities.map((activity: any) => ({
+      timestamp: activity.activity.start_time,
+      [metric]: activity.activity[metric] || 0,
+      name: new Date(activity.activity.start_time || '').toLocaleDateString(),
     }));
   };
 
   // Get recent activities for the list
-  const recentActivities = activities.slice(0, 5);
+  const recentActivities: any[] = activities.slice(0, 5);
 
-  const handleFilterChange = (newFilters) => {
+  const handleFilterChange = (newFilters: Filters): void => {
     setFilters(newFilters);
   };
 
   // Get available activity types
-  const activityTypes = [...new Set(activities.map(a => a.activity_type).filter(Boolean))];
+  const activityTypes: string[] = [...new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))];
 
   if (!healthy) {
     return (
@@ -362,26 +368,26 @@ const Dashboard = () => {
           >
             {recentActivities.length > 0 ? (
               <div className="space-y-4">
-                {recentActivities.map(activity => (
+                {recentActivities.map((activity: any) => (
                   <div
-                    key={activity.id}
+                    key={activity.activity.id}
                     className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="font-medium text-gray-900">
-                          {activity.activity_type || 'Unknown Activity'}
+                          {activity.activity.activity_type || 'Unknown Activity'}
                         </h4>
                         <p className="text-sm text-gray-500">
-                          {new Date(activity.start_time).toLocaleDateString()}
+                          {new Date(activity.activity.start_time || '').toLocaleDateString()}
                         </p>
                       </div>
                       <div className="text-right">
                         <p className="font-medium text-gray-900">
-                          {formatDistance(activity.total_distance)}
+                          {formatDistance(activity.activity.total_distance)}
                         </p>
                         <p className="text-sm text-gray-500">
-                          {formatDuration(activity.duration)}
+                          {formatDuration(activity.activity.duration)}
                         </p>
                       </div>
                     </div>

@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Activity, Clock, X, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { FilterBarProps, Filters, DateRange } from '../types';
 
-const FilterBar = ({
+const FilterBar: React.FC<FilterBarProps> = ({
   onFilterChange,
   availableActivityTypes = [],
   dateRange = null,
   className = '',
 }) => {
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     startDate: '',
     endDate: '',
     activityType: '',
     metric: '',
   });
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
   // Sync with external date range
   useEffect(() => {
@@ -28,8 +28,8 @@ const FilterBar = ({
     }
   }, [dateRange]);
 
-  const handleFilterChange = (key, value) => {
-    const newFilters = { ...filters, [key]: value };
+  const handleFilterChange = (key: string, value: string): void => {
+    const newFilters: Filters = { ...filters, [key]: value };
     setFilters(newFilters);
     
     // Call the onFilterChange callback with debounce
@@ -37,11 +37,12 @@ const FilterBar = ({
       onFilterChange(newFilters);
     }, 300);
     
+    // Cleanup timer
     return () => clearTimeout(timer);
   };
 
-  const clearFilters = () => {
-    const clearedFilters = {
+  const clearFilters = (): void => {
+    const clearedFilters: Filters = {
       startDate: '',
       endDate: '',
       activityType: '',
@@ -51,12 +52,12 @@ const FilterBar = ({
     onFilterChange(clearedFilters);
   };
 
-  const hasActiveFilters = Object.values(filters).some(
-    value => value !== '' && value !== null && value !== undefined
+  const hasActiveFilters: boolean = Object.values(filters).some(
+    (value: string | undefined) => value !== '' && value !== null && value !== undefined
   );
 
   // Format date for display
-  const formatDateDisplay = (dateString) => {
+  const formatDateDisplay = (dateString: string): string => {
     if (!dateString) return 'Select date';
     try {
       const date = parseISO(dateString);
@@ -98,14 +99,14 @@ const FilterBar = ({
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
-                  value={filters.startDate}
+                  value={filters.startDate || ''}
                   onChange={(e) => handleFilterChange('startDate', e.target.value)}
                   className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-fit-green focus:border-transparent"
                   placeholder="Start date"
                 />
                 <input
                   type="date"
-                  value={filters.endDate}
+                  value={filters.endDate || ''}
                   onChange={(e) => handleFilterChange('endDate', e.target.value)}
                   className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-fit-green focus:border-transparent"
                   placeholder="End date"
@@ -120,12 +121,12 @@ const FilterBar = ({
                 Activity Type
               </label>
               <select
-                value={filters.activityType}
+                value={filters.activityType || ''}
                 onChange={(e) => handleFilterChange('activityType', e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-fit-green focus:border-transparent"
               >
                 <option value="">All Types</option>
-                {availableActivityTypes.map(type => (
+                {availableActivityTypes.map((type: string) => (
                   <option key={type} value={type}>{type}</option>
                 ))}
               </select>
@@ -138,7 +139,7 @@ const FilterBar = ({
                 Metric
               </label>
               <select
-                value={filters.metric}
+                value={filters.metric || ''}
                 onChange={(e) => handleFilterChange('metric', e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-fit-green focus:border-transparent"
               >
@@ -189,7 +190,7 @@ const FilterBar = ({
           {filters.startDate && (
             <span className="inline-flex items-center px-3 py-1 bg-fit-green bg-opacity-10 text-fit-green text-sm rounded-full">
               <Calendar className="w-3 h-3 mr-1" />
-              {formatDateDisplay(filters.startDate)} - {formatDateDisplay(filters.endDate)}
+              {formatDateDisplay(filters.startDate)} - {formatDateDisplay(filters.endDate || filters.startDate)}
             </span>
           )}
           {filters.activityType && (

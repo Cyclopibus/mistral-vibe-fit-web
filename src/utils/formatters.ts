@@ -2,11 +2,12 @@
  * Formatters for FIT metrics data
  */
 
+import { format } from 'date-fns';
+import { MetricType } from '../types';
+
 // Format distance based on value
 // Returns formatted string with appropriate unit
-import { format } from 'date-fns';
-
-export const formatDistance = (meters, unit = 'auto') => {
+export const formatDistance = (meters: number | null | undefined, unit: 'km' | 'miles' | 'm' | 'auto' = 'auto'): string => {
   if (meters === null || meters === undefined) return 'N/A';
   
   switch (unit) {
@@ -26,7 +27,7 @@ export const formatDistance = (meters, unit = 'auto') => {
 };
 
 // Format speed
-export const formatSpeed = (mps, unit = 'auto') => {
+export const formatSpeed = (mps: number | null | undefined, unit: 'kph' | 'mph' | 'mps' | 'auto' = 'auto'): string => {
   if (mps === null || mps === undefined) return 'N/A';
   
   switch (unit) {
@@ -42,37 +43,37 @@ export const formatSpeed = (mps, unit = 'auto') => {
 };
 
 // Format power
-export const formatPower = (watts) => {
+export const formatPower = (watts: number | null | undefined): string => {
   if (watts === null || watts === undefined) return 'N/A';
   return `${Math.round(watts)} W`;
 };
 
 // Format heart rate
-export const formatHeartRate = (bpm) => {
+export const formatHeartRate = (bpm: number | null | undefined): string => {
   if (bpm === null || bpm === undefined) return 'N/A';
   return `${Math.round(bpm)} bpm`;
 };
 
 // Format cadence
-export const formatCadence = (rpm) => {
+export const formatCadence = (rpm: number | null | undefined): string => {
   if (rpm === null || rpm === undefined) return 'N/A';
   return `${Math.round(rpm)} rpm`;
 };
 
 // Format altitude
-export const formatAltitude = (meters) => {
+export const formatAltitude = (meters: number | null | undefined): string => {
   if (meters === null || meters === undefined) return 'N/A';
   return `${Math.round(meters)} m`;
 };
 
 // Format temperature
-export const formatTemperature = (celsius) => {
+export const formatTemperature = (celsius: number | null | undefined): string => {
   if (celsius === null || celsius === undefined) return 'N/A';
   return `${celsius.toFixed(1)} °C`;
 };
 
 // Format duration
-export const formatDuration = (seconds) => {
+export const formatDuration = (seconds: number | null | undefined): string => {
   if (seconds === null || seconds === undefined) return 'N/A';
   
   if (seconds < 60) {
@@ -93,7 +94,7 @@ export const formatDuration = (seconds) => {
 };
 
 // Format date
-export const formatDate = (dateString, formatStr = 'PPP') => {
+export const formatDate = (dateString: string | null | undefined, formatStr: string = 'PPP'): string => {
   if (!dateString) return 'N/A';
   
   try {
@@ -105,7 +106,7 @@ export const formatDate = (dateString, formatStr = 'PPP') => {
 };
 
 // Format date for display in tables
-export const formatDateTime = (dateString) => {
+export const formatDateTime = (dateString: string | null | undefined): string => {
   if (!dateString) return 'N/A';
   
   try {
@@ -117,7 +118,7 @@ export const formatDateTime = (dateString) => {
 };
 
 // Format short date
-export const formatShortDate = (dateString) => {
+export const formatShortDate = (dateString: string | null | undefined): string => {
   if (!dateString) return 'N/A';
   
   try {
@@ -129,7 +130,7 @@ export const formatShortDate = (dateString) => {
 };
 
 // Format time only
-export const formatTime = (dateString) => {
+export const formatTime = (dateString: string | null | undefined): string => {
   if (!dateString) return 'N/A';
   
   try {
@@ -141,33 +142,33 @@ export const formatTime = (dateString) => {
 };
 
 // Format number with appropriate precision
-export const formatNumber = (value, decimals = 2) => {
+export const formatNumber = (value: number | null | undefined, decimals: number = 2): string => {
   if (value === null || value === undefined) return 'N/A';
   return value.toFixed(decimals);
 };
 
 // Format percentage
-export const formatPercentage = (value, decimals = 1) => {
+export const formatPercentage = (value: number | null | undefined, decimals: number = 1): string => {
   if (value === null || value === undefined) return 'N/A';
   return `${(value * 100).toFixed(decimals)}%`;
 };
 
 // Format energy in kilojoules
-export const formatEnergy = (kj) => {
+export const formatEnergy = (kj: number | null | undefined): string => {
   if (kj === null || kj === undefined) return 'N/A';
   return `${Math.round(kj)} kJ`;
 };
 
 // Format calories (1 kJ ≈ 0.239 kcal)
-export const formatCalories = (kj) => {
+export const formatCalories = (kj: number | null | undefined): string => {
   if (kj === null || kj === undefined) return 'N/A';
   const kcal = kj * 0.239;
   return `${Math.round(kcal)} kcal`;
 };
 
 // Get metric display name
-export const getMetricDisplayName = (metric) => {
-  const displayNames = {
+export const getMetricDisplayName = (metric: MetricType | string): string => {
+  const displayNames: Record<string, string> = {
     power: 'Power',
     speed: 'Speed',
     heart_rate: 'Heart Rate',
@@ -192,12 +193,12 @@ export const getMetricDisplayName = (metric) => {
     duration: 'Duration',
   };
   
-  return displayNames[metric] || metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  return displayNames[metric] || metric.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
 };
 
 // Get metric unit
-export const getMetricUnit = (metric) => {
-  const units = {
+export const getMetricUnit = (metric: MetricType | string): string => {
+  const units: Record<string, string> = {
     power: 'W',
     speed: 'km/h',
     heart_rate: 'bpm',
@@ -218,8 +219,8 @@ export const getMetricUnit = (metric) => {
 };
 
 // Get color for metric
-export const getMetricColor = (metric) => {
-  const colors = {
+export const getMetricColor = (metric: MetricType | string): string => {
+  const colors: Record<string, string> = {
     power: 'orange',
     speed: 'blue',
     heart_rate: 'red',
@@ -233,7 +234,7 @@ export const getMetricColor = (metric) => {
 };
 
 // Format value based on metric type
-export const formatMetricValue = (metric, value) => {
+export const formatMetricValue = (metric: MetricType | string, value: any): string => {
   switch (metric) {
     case 'power':
       return formatPower(value);
@@ -261,8 +262,8 @@ export const formatMetricValue = (metric, value) => {
 };
 
 // Get metric icon name
-export const getMetricIcon = (metric) => {
-  const icons = {
+export const getMetricIcon = (metric: MetricType | string): string => {
+  const icons: Record<string, string> = {
     power: 'zap',
     speed: 'gauge',
     heart_rate: 'heart',

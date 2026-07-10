@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { Settings, Eye, EyeOff, Palette, LayoutGrid, LayoutList, Moon, Sun, Reset } from 'lucide-react';
+import { WidgetVisibility, Theme, LayoutMode, ViewMode } from '../types';
 
-const Settings = () => {
-  const [widgets, setWidgets] = useLocalStorage('dashboard-widgets', {
+interface WidgetConfig {
+  id: string;
+  name: string;
+  description: string;
+}
+
+const SettingsPage: React.FC = () => {
+  const [widgets, setWidgets] = useLocalStorage<WidgetVisibility>('dashboard-widgets', {
     summary: true,
     power: true,
     speed: true,
@@ -13,32 +20,32 @@ const Settings = () => {
     recentActivities: true,
   });
 
-  const [theme, setTheme] = useLocalStorage('theme', 'light');
-  const [layout, setLayout] = useLocalStorage('dashboard-layout', 'grid');
-  const [defaultView, setDefaultView] = useLocalStorage('default-view', 'both');
+  const [theme, setTheme] = useLocalStorage<Theme>('theme', 'light');
+  const [layout, setLayout] = useLocalStorage<LayoutMode>('dashboard-layout', 'grid');
+  const [defaultView, setDefaultView] = useLocalStorage<ViewMode>('default-view', 'both');
 
-  const [isResetting, setIsResetting] = useState(false);
+  const [isResetting, setIsResetting] = useState<boolean>(false);
 
-  const toggleWidget = (widgetId) => {
+  const toggleWidget = (widgetId: string): void => {
     setWidgets(prev => ({
       ...prev,
       [widgetId]: !prev[widgetId]
     }));
   };
 
-  const toggleTheme = () => {
+  const toggleTheme = (): void => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const setLayoutMode = (mode) => {
+  const setLayoutMode = (mode: LayoutMode): void => {
     setLayout(mode);
   };
 
-  const setDefaultViewMode = (mode) => {
+  const setDefaultViewMode = (mode: ViewMode): void => {
     setDefaultView(mode);
   };
 
-  const resetSettings = () => {
+  const resetSettings = (): void => {
     setIsResetting(true);
     
     // Reset all settings to defaults
@@ -63,7 +70,7 @@ const Settings = () => {
     }, 1000);
   };
 
-  const widgetSettings = [
+  const widgetSettings: WidgetConfig[] = [
     { id: 'summary', name: 'Summary Cards', description: 'Show total activities, distance, and duration' },
     { id: 'power', name: 'Power Metrics', description: 'Show power-related widgets' },
     { id: 'speed', name: 'Speed Metrics', description: 'Show speed-related widgets' },
@@ -156,7 +163,7 @@ const Settings = () => {
             </div>
             <select
               value={defaultView}
-              onChange={(e) => setDefaultViewMode(e.target.value)}
+              onChange={(e) => setDefaultViewMode(e.target.value as ViewMode)}
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-fit-green focus:border-transparent"
             >
               <option value="list">List Only</option>
@@ -188,12 +195,12 @@ const Settings = () => {
               <button
                 onClick={() => toggleWidget(widget.id)}
                 className={`p-2 rounded-full transition-colors ${
-                  widgets[widget.id] 
+                  widgets[widget.id as keyof WidgetVisibility] 
                     ? 'bg-fit-green text-white' 
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
               >
-                {widgets[widget.id] ? (
+                {widgets[widget.id as keyof WidgetVisibility] ? (
                   <Eye className="w-5 h-5" />
                 ) : (
                   <EyeOff className="w-5 h-5" />
@@ -253,4 +260,4 @@ const Settings = () => {
   );
 };
 
-export default Settings;
+export default SettingsPage;

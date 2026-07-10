@@ -2,8 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Clock, ArrowRight, TrendingUp, TrendingDown } from 'lucide-react';
 import { formatDate, formatDistance, formatDuration, formatSpeed } from '../utils/formatters';
+import { ActivityCardProps, Activity } from '../types';
 
-const ActivityCard = ({ activity, className = '' }) => {
+const ActivityCard: React.FC<ActivityCardProps> = ({ activity, className = '' }) => {
   if (!activity) {
     return (
       <div className={`card ${className}`}>
@@ -20,16 +21,16 @@ const ActivityCard = ({ activity, className = '' }) => {
     : null;
 
   // Determine trend indicator (placeholder - would come from comparison data)
-  const getTrend = () => {
+  const getTrend = (): 'up' | 'down' | 'neutral' => {
     // This would be based on comparison with previous activities
     // For now, just return a random trend for demonstration
-    const trends = ['up', 'down', 'neutral'];
+    const trends: Array<'up' | 'down' | 'neutral'> = ['up', 'down', 'neutral'];
     return trends[Math.floor(Math.random() * trends.length)];
   };
 
   const trend = getTrend();
   const trendColor = trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : 'text-gray-400';
-  const trendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : null;
+  const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : null;
 
   return (
     <div className={`card ${className} hover:shadow-lg transition-shadow duration-200`}>
@@ -97,9 +98,9 @@ const ActivityCard = ({ activity, className = '' }) => {
           )}
         </div>
         
-        {trendIcon && (
+        {TrendIcon && (
           <div className={`flex items-center space-x-1 ${trendColor}`}>
-            {trendIcon && <trendIcon className="w-4 h-4" />}
+            <TrendIcon className="w-4 h-4" />
             <span className="text-sm font-medium">Performance</span>
           </div>
         )}

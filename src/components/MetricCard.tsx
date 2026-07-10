@@ -1,8 +1,9 @@
 import React from 'react';
-import { formatMetricValue, getMetricDisplayName, getMetricColor, getMetricIcon } from '../utils/formatters';
+import { formatMetricValue, getMetricDisplayName, getMetricColor } from '../utils/formatters';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { MetricCardProps, MetricType } from '../types';
 
-const MetricCard = ({
+const MetricCard: React.FC<MetricCardProps> = ({
   title,
   value,
   metric,
@@ -14,7 +15,7 @@ const MetricCard = ({
   showIcon = true,
   compact = false,
 }) => {
-  const colorClasses = {
+  const colorClasses: Record<string, string> = {
     power: 'from-orange-500 to-orange-600',
     speed: 'from-blue-500 to-blue-600',
     heart_rate: 'from-red-500 to-red-600',
@@ -23,20 +24,20 @@ const MetricCard = ({
     distance: 'from-teal-500 to-teal-600',
   };
 
-  const changeColorClasses = {
+  const changeColorClasses: Record<'positive' | 'negative' | 'neutral', string> = {
     positive: 'text-green-600',
     negative: 'text-red-600',
     neutral: 'text-gray-500',
   };
 
-  const changeIcon = {
+  const changeIcon: Record<'positive' | 'negative' | 'neutral', React.ReactNode> = {
     positive: <TrendingUp className="w-4 h-4" />,
     negative: <TrendingDown className="w-4 h-4" />,
     neutral: <Minus className="w-4 h-4" />,
   };
 
-  const color = getMetricColor(metric) || 'gray';
-  const gradient = colorClasses[metric] || colorClasses.distance;
+  const color: string = getMetricColor(metric as MetricType) || 'gray';
+  const gradient: string = colorClasses[metric as string] || colorClasses.distance;
 
   return (
     <div className={`card ${className}`}>
@@ -53,7 +54,7 @@ const MetricCard = ({
           )}
           <div>
             <h3 className="text-sm font-medium text-gray-600">
-              {title || getMetricDisplayName(metric)}
+              {title || getMetricDisplayName(metric as MetricType)}
             </h3>
             {subtitle && (
               <p className="text-xs text-gray-400 mt-1">{subtitle}</p>
@@ -71,7 +72,7 @@ const MetricCard = ({
 
       <div className="flex items-end space-x-2">
         <div className="text-3xl font-bold text-gray-900">
-          {formatMetricValue(metric, value)}
+          {formatMetricValue(metric as MetricType, value)}
         </div>
         {metric && !compact && (
           <span className="text-sm text-gray-500 pb-1">

@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
+import { WidgetVisibility, Filters, UseLocalStorageReturn, UseWidgetVisibilityReturn, UseDashboardLayoutReturn, UseFiltersReturn } from '../types';
 
 /**
  * Custom hook for managing state with localStorage persistence
  * 
- * @param {string} key - The localStorage key
- * @param {any} initialValue - The initial value
- * @returns {[any, function]} - The stored value and a function to update it
+ * @param key - The localStorage key
+ * @param initialValue - The initial value
+ * @returns The stored value and a function to update it
  */
-export const useLocalStorage = (key, initialValue) => {
+export const useLocalStorage = <T,>(key: string, initialValue: T): UseLocalStorageReturn<T> => {
   // State to store our value
-  const [storedValue, setStoredValue] = useState(() => {
+  const [storedValue, setStoredValue] = useState<T>(() => {
     try {
       // Get from local storage by key
       const item = window.localStorage.getItem(key);
@@ -24,10 +25,10 @@ export const useLocalStorage = (key, initialValue) => {
 
   // Return a wrapped version of useState's setter function that ...
   // ... persists the new value to localStorage.
-  const setValue = (value) => {
+  const setValue = (value: T | ((val: T) => T)): void => {
     try {
       // Allow value to be a function so we have same API as useState
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      const valueToStore: T = value instanceof Function ? value(storedValue) : value;
       // Save state
       setStoredValue(valueToStore);
       // Save to local storage
@@ -40,10 +41,10 @@ export const useLocalStorage = (key, initialValue) => {
 
   // Add effect to sync with localStorage changes from other tabs
   useEffect(() => {
-    const handleStorageChange = (e) => {
+    const handleStorageChange = (e: StorageEvent): void => {
       if (e.key === key) {
         try {
-          const newValue = e.newValue ? JSON.parse(e.newValue) : initialValue;
+          const newValue: T = e.newValue ? JSON.parse(e.newValue) : initialValue;
           setStoredValue(newValue);
         } catch (error) {
           console.error('Error parsing localStorage value:', error);
@@ -63,35 +64,35 @@ export const useLocalStorage = (key, initialValue) => {
 /**
  * Hook for managing widget visibility state
  */
-export const useWidgetVisibility = (initialWidgets = {}) => {
-  const [widgets, setWidgets] = useLocalStorage('fit-dashboard-widgets', initialWidgets);
+export const useWidgetVisibility = (initialWidgets: WidgetVisibility = {}): UseWidgetVisibilityReturn => {
+  const [widgets, setWidgets] = useLocalStorage<WidgetVisibility>('fit-dashboard-widgets', initialWidgets);
 
-  const toggleWidget = (widgetId) => {
+  const toggleWidget = (widgetId: string): void => {
     setWidgets(prev => ({
       ...prev,
       [widgetId]: !prev[widgetId]
     }));
   };
 
-  const showWidget = (widgetId) => {
+  const showWidget = (widgetId: string): void => {
     setWidgets(prev => ({
       ...prev,
       [widgetId]: true
     }));
   };
 
-  const hideWidget = (widgetId) => {
+  const hideWidget = (widgetId: string): void => {
     setWidgets(prev => ({
       ...prev,
       [widgetId]: false
     }));
   };
 
-  const isWidgetVisible = (widgetId) => {
+  const isWidgetVisible = (widgetId: string): boolean => {
     return widgets[widgetId] !== false;
   };
 
-  const resetWidgets = () => {
+  const resetWidgets = (): void => {
     setWidgets(initialWidgets);
   };
 
@@ -108,14 +109,14 @@ export const useWidgetVisibility = (initialWidgets = {}) => {
 /**
  * Hook for managing dashboard layout
  */
-export const useDashboardLayout = (initialLayout = {}) => {
-  const [layout, setLayout] = useLocalStorage('fit-dashboard-layout', initialLayout);
+export const useDashboardLayout = (initialLayout: any = {}): UseDashboardLayoutReturn => {
+  const [layout, setLayout] = useLocalStorage<any>('fit-dashboard-layout', initialLayout);
 
-  const updateLayout = (newLayout) => {
+  const updateLayout = (newLayout: any): void => {
     setLayout(newLayout);
   };
 
-  const resetLayout = () => {
+  const resetLayout = (): void => {
     setLayout(initialLayout);
   };
 
@@ -129,24 +130,24 @@ export const useDashboardLayout = (initialLayout = {}) => {
 /**
  * Hook for managing filter state
  */
-export const useFilters = (initialFilters = {}) => {
-  const [filters, setFilters] = useLocalStorage('fit-dashboard-filters', initialFilters);
+export const useFilters = (initialFilters: Filters = {}): UseFiltersReturn => {
+  const [filters, setFilters] = useLocalStorage<Filters>('fit-dashboard-filters', initialFilters);
 
-  const updateFilter = (key, value) => {
+  const updateFilter = (key: string, value: any): void => {
     setFilters(prev => ({
       ...prev,
       [key]: value
     }));
   };
 
-  const updateMultipleFilters = (newFilters) => {
+  const updateMultipleFilters = (newFilters: Partial<Filters>): void => {
     setFilters(prev => ({
       ...prev,
       ...newFilters
     }));
   };
 
-  const clearFilters = () => {
+  const clearFilters = (): void => {
     setFilters(initialFilters);
   };
 

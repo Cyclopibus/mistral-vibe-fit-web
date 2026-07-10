@@ -1,20 +1,21 @@
 import React, { useState, useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, DropzoneOptions, FileRejection, FileWithPath } from 'react-dropzone';
 import { Upload, X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { UploadZoneProps, UploadResponse } from '../types';
 
-const UploadZone = ({
+const UploadZone: React.FC<UploadZoneProps> = ({
   onUpload,
   accept = { 'application/octet-stream': ['.fit'] },
   maxSize = 50 * 1024 * 1024, // 50MB
   className = '',
 }) => {
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-  const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [uploading, setUploading] = useState<boolean>(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<boolean>(false);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
-  const onDrop = useCallback(async (acceptedFiles, rejectedFiles) => {
+  const onDrop = useCallback(async (acceptedFiles: FileWithPath[], rejectedFiles: FileRejection[]) => {
     // Clear previous states
     setError(null);
     setSuccess(false);
@@ -22,7 +23,7 @@ const UploadZone = ({
 
     // Handle rejected files
     if (rejectedFiles.length > 0) {
-      const rejectionReasons = rejectedFiles.map(file => {
+      const rejectionReasons: string[] = rejectedFiles.map((file: FileRejection) => {
         if (file.file.size > maxSize) {
           return `${file.file.name}: File too large (max ${maxSize / 1024 / 1024}MB)`;
         }
@@ -33,7 +34,7 @@ const UploadZone = ({
     }
 
     // Only accept .fit files
-    const fitFiles = acceptedFiles.filter(file => 
+    const fitFiles: File[] = acceptedFiles.filter((file: FileWithPath) => 
       file.name.toLowerCase().endsWith('.fit')
     );
 
@@ -48,7 +49,7 @@ const UploadZone = ({
 
     try {
       for (let i = 0; i < fitFiles.length; i++) {
-        const file = fitFiles[i];
+        const file: File = fitFiles[i];
         
         // Update progress
         setUploadProgress(((i + 1) / fitFiles.length) * 100);
@@ -68,7 +69,7 @@ const UploadZone = ({
         setUploadedFiles([]);
       }, 3000);
       
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Upload failed');
       setUploading(false);
     }
@@ -81,9 +82,9 @@ const UploadZone = ({
     multiple: true,
     noClick: uploading,
     disabled: uploading,
-  });
+  } as DropzoneOptions);
 
-  const removeFile = (index) => {
+  const removeFile = (index: number): void => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
@@ -175,7 +176,7 @@ const UploadZone = ({
         <div className="mt-4 space-y-2">
           <p className="text-sm font-medium text-gray-700">Files to upload:</p>
           <ul className="space-y-2">
-            {uploadedFiles.map((file, index) => (
+            {uploadedFiles.map((file: File, index: number) => (
               <li
                 key={index}
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"

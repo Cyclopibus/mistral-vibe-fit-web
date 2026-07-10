@@ -8,7 +8,7 @@ import Upload from './pages/Upload';
 import Trends from './pages/Trends';
 import Settings from './pages/Settings';
 
-const App = () => {
+const App: React.FC = () => {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>

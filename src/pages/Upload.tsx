@@ -3,25 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import { useUpload } from '../hooks/useApi';
 import UploadZone from '../components/UploadZone';
 import { Upload, CheckCircle, X, AlertCircle, Info } from 'lucide-react';
+import { UploadResponse } from '../types';
 
-const Upload = () => {
+const Upload: React.FC = () => {
   const navigate = useNavigate();
   const { uploading, error, result, upload, clear } = useUpload();
-  const [uploadedActivityIds, setUploadedActivityIds] = useState([]);
+  const [uploadedActivityIds, setUploadedActivityIds] = useState<number[]>([]);
 
-  const handleUpload = useCallback(async (file) => {
+  const handleUpload = useCallback(async (file: File): Promise<UploadResponse | void> => {
     try {
-      const result = await upload(file);
-      if (result && result.activity_id) {
-        setUploadedActivityIds(prev => [...prev, result.activity_id]);
+      const result: UploadResponse | void = await upload(file);
+      if (result && (result as UploadResponse).activity_id) {
+        setUploadedActivityIds(prev => [...prev, (result as UploadResponse).activity_id]);
       }
       return result;
-    } catch (err) {
+    } catch (err: any) {
       throw err;
     }
   }, [upload]);
 
-  const handleUploadComplete = () => {
+  const handleUploadComplete = (): void => {
     clear();
     // Redirect to activities page after a short delay
     setTimeout(() => {
@@ -29,7 +30,7 @@ const Upload = () => {
     }, 2000);
   };
 
-  const handleCancel = () => {
+  const handleCancel = (): void => {
     clear();
     setUploadedActivityIds([]);
     navigate('/activities');

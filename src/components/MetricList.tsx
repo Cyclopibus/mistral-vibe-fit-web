@@ -1,7 +1,8 @@
 import React from 'react';
 import { formatMetricValue, getMetricDisplayName, getMetricUnit } from '../utils/formatters';
+import { MetricListProps, Record, MetricType } from '../types';
 
-const MetricList = ({
+const MetricList: React.FC<MetricListProps> = ({
   data,
   metrics,
   title,
@@ -20,20 +21,20 @@ const MetricList = ({
   }
 
   // If metrics array is provided, filter data to only show those metrics
-  const displayMetrics = metrics || Object.keys(data[0] || {}).filter(
-    key => key !== 'id' && key !== 'timestamp' && key !== 'name'
+  const displayMetrics: string[] = metrics || Object.keys(data[0] || {}).filter(
+    (key: string) => key !== 'id' && key !== 'timestamp' && key !== 'name'
   );
 
   // Calculate statistics for each metric
-  const metricStats = displayMetrics.map(metric => {
-    const values = data
-      .map(item => item[metric])
-      .filter(value => value !== null && value !== undefined);
+  const metricStats = displayMetrics.map((metric: string) => {
+    const values: number[] = data
+      .map((item: any) => item[metric])
+      .filter((value: any) => value !== null && value !== undefined) as number[];
     
     if (values.length === 0) return null;
     
-    const sorted = [...values].sort((a, b) => a - b);
-    const sum = values.reduce((acc, val) => acc + val, 0);
+    const sorted: number[] = [...values].sort((a: number, b: number) => a - b);
+    const sum: number = values.reduce((acc: number, val: number) => acc + val, 0);
     
     return {
       metric,
@@ -44,7 +45,15 @@ const MetricList = ({
       median: sorted[Math.floor(sorted.length / 2)],
       sum,
     };
-  }).filter(Boolean);
+  }).filter(Boolean) as Array<{
+    metric: string;
+    count: number;
+    min: number;
+    max: number;
+    mean: number;
+    median: number;
+    sum: number;
+  }>;
 
   if (metricStats.length === 0) {
     return (
@@ -77,30 +86,30 @@ const MetricList = ({
             </tr>
           </thead>
           <tbody>
-            {metricStats.map((stat) => (
+            {metricStats.map((stat: any) => (
               <tr key={stat.metric} className="border-b border-gray-100 hover:bg-gray-50">
                 <td className="py-3 px-4">
                   <span className="font-medium text-gray-900">
-                    {getMetricDisplayName(stat.metric)}
+                    {getMetricDisplayName(stat.metric as MetricType)}
                   </span>
                   <span className="text-xs text-gray-400 ml-2">
-                    {getMetricUnit(stat.metric)}
+                    {getMetricUnit(stat.metric as MetricType)}
                   </span>
                 </td>
                 <td className="text-right py-3 px-4 text-gray-600">
                   {stat.count}
                 </td>
                 <td className="text-right py-3 px-4 text-gray-600">
-                  {formatMetricValue(stat.metric, stat.min)}
+                  {formatMetricValue(stat.metric as MetricType, stat.min)}
                 </td>
                 <td className="text-right py-3 px-4 text-gray-600">
-                  {formatMetricValue(stat.metric, stat.max)}
+                  {formatMetricValue(stat.metric as MetricType, stat.max)}
                 </td>
                 <td className="text-right py-3 px-4 text-gray-600">
-                  {formatMetricValue(stat.metric, stat.mean)}
+                  {formatMetricValue(stat.metric as MetricType, stat.mean)}
                 </td>
                 <td className="text-right py-3 px-4 text-gray-600">
-                  {formatMetricValue(stat.metric, stat.median)}
+                  {formatMetricValue(stat.metric as MetricType, stat.median)}
                 </td>
               </tr>
             ))}

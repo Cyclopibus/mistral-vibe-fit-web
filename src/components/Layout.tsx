@@ -2,11 +2,18 @@ import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Menu, X, Upload, Dashboard, Settings, Activity, TrendingUp } from 'lucide-react';
 
-const Layout = () => {
-  const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+interface NavItem {
+  name: string;
+  path: string;
+  icon: React.ComponentType<{ className?: string }>;
+  exact?: boolean;
+}
 
-  const navItems = [
+const Layout: React.FC = () => {
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+
+  const navItems: NavItem[] = [
     { 
       name: 'Dashboard', 
       path: '/', 
@@ -35,7 +42,7 @@ const Layout = () => {
     },
   ];
 
-  const isActive = (path, exact = false) => {
+  const isActive = (path: string, exact: boolean = false): boolean => {
     if (exact) {
       return location.pathname === path;
     }
