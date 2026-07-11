@@ -2,10 +2,10 @@ import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUpload } from '../hooks/useApi';
 import UploadZone from '../components/UploadZone';
-import { Upload, CheckCircle, X, AlertCircle, Info } from 'lucide-react';
+import { Upload as UploadIcon, CheckCircle, X, AlertCircle, Info } from 'lucide-react';
 import { UploadResponse } from '../types';
 
-const Upload: React.FC = () => {
+const UploadPage: React.FC = () => {
   const navigate = useNavigate();
   const { uploading, error, result, upload, clear } = useUpload();
   const [uploadedActivityIds, setUploadedActivityIds] = useState<number[]>([]);
@@ -128,4 +128,4 @@ const Upload: React.FC = () => {
   );
 };
 
-export default Upload;
+export default UploadPage;

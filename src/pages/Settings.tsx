@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { Settings, Eye, EyeOff, Palette, LayoutGrid, LayoutList, Moon, Sun, Reset } from 'lucide-react';
+import { Settings, Eye, EyeOff, Palette, LayoutGrid, LayoutList, Moon, Sun, RotateCcw } from 'lucide-react';
 import { WidgetVisibility, Theme, LayoutMode, ViewMode } from '../types';
 
 interface WidgetConfig {
@@ -225,12 +225,12 @@ const SettingsPage: React.FC = () => {
         >
           {isResetting ? (
             <>
-              <Reset className="w-4 h-4 mr-2 animate-spin" />
+              <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
               Resetting...
             </>
           ) : (
             <>
-              <Reset className="w-4 h-4 mr-2" />
+              <RotateCcw className="w-4 h-4 mr-2" />
               Reset All Settings
             </>
           )}
