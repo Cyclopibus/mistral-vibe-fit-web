@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Menu, X, Upload, Dashboard, Settings, Activity, TrendingUp } from 'lucide-react';
+import { Menu, X, Upload, LayoutDashboard, Settings, Activity, TrendingUp } from 'lucide-react';
 
 interface NavItem {
   name: string;
@@ -17,7 +17,7 @@ const Layout: React.FC = () => {
     { 
       name: 'Dashboard', 
       path: '/', 
-      icon: Dashboard,
+      icon: LayoutDashboard,
       exact: true
     },
     { 
