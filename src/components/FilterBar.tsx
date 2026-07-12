@@ -37,8 +37,8 @@ const FilterBar: React.FC<FilterBarProps> = ({
       onFilterChange(newFilters);
     }, 300);
     
-    // Cleanup timer
-    return () => clearTimeout(timer);
+    // Cleanup timer - but don't return it from this function
+    clearTimeout(timer);
   };
 
   const clearFilters = (): void => {

@@ -89,8 +89,8 @@ const Trends: React.FC = () => {
   const getTrendDirection = (data: MetricChartData[]): 'up' | 'down' | 'neutral' => {
     if (!data || data.length < 2) return 'neutral';
     
-    const first: number = data[0]?.mean || 0;
-    const last: number = data[data.length - 1]?.mean || 0;
+    const first: number = Number((data[0] as any).mean) || (data[0]?.value || 0);
+    const last: number = Number((data[data.length - 1] as any).mean) || (data[data.length - 1]?.value || 0);
     
     if (last > first * 1.05) return 'up';
     if (last < first * 0.95) return 'down';

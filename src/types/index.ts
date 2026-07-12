@@ -18,7 +18,7 @@ export interface ApiInfoResponse {
   description: string;
   docs: string;
   health: string;
-  endpoints: Record<string, string>;
+  endpoints: globalThis.Record<string, string>;
 }
 
 export interface UploadResponse {
@@ -86,7 +86,7 @@ export interface Lap {
   intensity: string | null;
 }
 
-export interface Record {
+export interface FitRecord {
   id: number;
   timestamp: string | null;
   position_lat: number | null;
@@ -105,7 +105,7 @@ export interface ActivityData {
   activity: Activity;
   sessions: Session[];
   laps: Lap[];
-  records: Record[];
+  records: FitRecord[];
 }
 
 export interface ActivitiesResponse {
@@ -172,7 +172,7 @@ export interface TrendDataPoint {
 export interface TrendsResponse {
   metric: string;
   time_window: string;
-  data: Record<string, TrendDataPoint>;
+  data: globalThis.Record<string, TrendDataPoint>;
 }
 
 export interface TrendsQueryParams {
@@ -263,8 +263,8 @@ export interface ActivityComparison {
 }
 
 export interface ComparisonResponse {
-  comparison: Record<string, ActivityComparison>;
-  summary?: Record<string, any>;
+  comparison: globalThis.Record<string, ActivityComparison>;
+  summary?: globalThis.Record<string, any>;
 }
 
 // ============================================
@@ -317,11 +317,11 @@ export interface ChartDataPoint {
 }
 
 export interface MetricChartData {
-  timestamp?: string;
-  time?: string;
-  name?: string;
-  value?: number;
-  [metric: string]: number | string | null;
+  timestamp?: string | undefined;
+  time?: string | undefined;
+  name?: string | undefined;
+  value?: number | undefined;
+  [metric: string]: number | string | null | undefined;
 }
 
 // ============================================
@@ -374,7 +374,9 @@ export type MetricType =
   | 'total_distance'
   | 'total_ascent'
   | 'total_descent'
-  | 'duration';
+  | 'duration'
+  | 'date'
+  | 'count';
 
 export interface MetricConfig {
   id: MetricType;
@@ -424,7 +426,7 @@ export interface MetricChartProps {
 }
 
 export interface MetricListProps {
-  data: Record[] | any[];
+  data: FitRecord[] | any[];
   metrics?: MetricType[] | string[];
   title?: string;
   className?: string;
@@ -459,7 +461,7 @@ export interface WidgetContainerProps {
 
 export interface UploadZoneProps {
   onUpload: (file: File) => Promise<UploadResponse | void>;
-  accept?: Record<string, string[]>;
+  accept?: globalThis.Record<string, string[]>;
   maxSize?: number;
   className?: string;
 }
@@ -529,10 +531,7 @@ export interface UseHealthCheckReturn {
   checkHealth: () => Promise<HealthCheckResponse | void>;
 }
 
-export interface UseLocalStorageReturn<T> {
-  storedValue: T;
-  setValue: (value: T | ((val: T) => T)) => void;
-}
+export type UseLocalStorageReturn<T> = [T, (value: T | ((val: T) => T)) => void];
 
 export interface UseWidgetVisibilityReturn {
   widgets: WidgetVisibility;
@@ -555,3 +554,6 @@ export interface UseFiltersReturn {
   updateMultipleFilters: (newFilters: Partial<Filters>) => void;
   clearFilters: () => void;
 }
+
+// Export renamed types for compatibility
+export type Record = FitRecord;

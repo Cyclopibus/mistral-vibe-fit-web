@@ -6,7 +6,7 @@ import MetricChart from '../components/MetricChart';
 import MetricList from '../components/MetricList';
 import FilterBar from '../components/FilterBar';
 import WidgetContainer from '../components/WidgetContainer';
-import { Zap, Gauge, Heart, RotateCw, Mountain, Road, Clock, Settings, Activity } from 'lucide-react';
+import { Zap, Gauge, Heart, RotateCw, Mountain, Clock, Settings, Activity as ActivityIcon } from 'lucide-react';
 import { formatDistance, formatDuration, formatSpeed, formatPower } from '../utils/formatters';
 import { WidgetVisibility, Activity, MetricChartData, Filters } from '../types';
 
@@ -108,7 +108,7 @@ const Dashboard: React.FC = () => {
   };
 
   // Get available activity types
-  const activityTypes: string[] = [...new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))];
+  const activityTypes: string[] = Array.from(new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))) as string[];
 
   if (!healthy) {
     return (
@@ -189,13 +189,14 @@ const Dashboard: React.FC = () => {
             <MetricCard
               title="Total Activities"
               value={summary.totalActivities}
-              icon={<Activity className="w-5 h-5 text-white" />}
-              metric="count"
+              icon={<ActivityIcon className="w-5 h-5 text-white" />}
+              change={0}
+              changeType="neutral"
             />
             <MetricCard
               title="Total Distance"
               value={summary.totalDistance}
-              icon={<Road className="w-5 h-5 text-white" />}
+              icon={<Mountain className="w-5 h-5 text-white" />}
               metric="distance"
             />
             <MetricCard

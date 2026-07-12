@@ -5,6 +5,8 @@ import {
   UploadResponse,
   ActivitiesResponse,
   ActivityData,
+  Activity,
+  FitRecord,
   StatsResponse,
   StatsQueryParams,
   TrendsResponse,
@@ -175,7 +177,7 @@ export const getActivityMetrics = async (activityId: number): Promise<string[]> 
   // Extract all available metrics from the first record
   const firstRecord = activity.records[0];
   const metrics: string[] = Object.keys(firstRecord).filter(
-    (key: string) => key !== 'id' && key !== 'timestamp' && firstRecord[key as keyof Record] !== null
+    (key: string) => key !== 'id' && key !== 'timestamp' && (firstRecord as globalThis.Record<string, any>)[key] !== null
   );
   
   return metrics;

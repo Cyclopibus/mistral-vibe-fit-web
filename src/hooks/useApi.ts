@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import * as api from '../services/api';
 import {
+  Activity,
   ActivityData,
   ActivitiesResponse,
   StatsResponse,
@@ -19,7 +20,6 @@ import {
   UseBikeMetricsReturn,
   UseUploadReturn,
   UseHealthCheckReturn,
-  UseAvailableMetricsReturn,
 } from '../types';
 
 /**
@@ -30,7 +30,7 @@ export const useApi = <T,>(): UseApiReturn<T> => {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<T | null>(null);
 
-  const fetchData = useCallback(async (apiCall: () => Promise<T>, params: any = {}) => {
+  const fetchData = useCallback(async (apiCall: (params?: any) => Promise<T>, params: any = {}) => {
     setLoading(true);
     setError(null);
     
@@ -65,7 +65,7 @@ export const useApi = <T,>(): UseApiReturn<T> => {
  * Hook for fetching activities list
  */
 export const useActivities = (initialParams: ActivitiesQueryParams = {}): UseActivitiesReturn => {
-  const [activities, setActivities] = useState<ActivityData[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -79,15 +79,7 @@ export const useActivities = (initialParams: ActivitiesQueryParams = {}): UseAct
       const mergedParams: ActivitiesQueryParams = { ...params, ...newParams };
       const response: ActivitiesResponse = await api.getActivities(mergedParams);
       
-      // Transform activities to include full data structure
-      const activitiesWithData: ActivityData[] = response.activities.map(act => ({
-        activity: act,
-        sessions: [],
-        laps: [],
-        records: []
-      }));
-      
-      setActivities(activitiesWithData);
+      setActivities(response.activities || []);
       setTotalCount(response.total_count || 0);
       setParams(mergedParams);
       

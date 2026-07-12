@@ -41,11 +41,14 @@ const MetricChart: React.FC<MetricChartProps> = ({
   const unit: string = getMetricUnit(metric as MetricType);
 
   // Format data for chart
-  const chartData: MetricChartData[] = data.map((item, index) => ({
-    ...item,
-    name: item.timestamp || item.time || index.toString(),
-    value: item[metric as string] || item.value,
-  }));
+  const chartData: MetricChartData[] = data.map((item, index) => {
+    const value = item[metric as string] || item.value;
+    return {
+      ...item,
+      name: item.timestamp || item.time || index.toString(),
+      value: typeof value === 'string' ? parseFloat(value) || 0 : (value as number) || 0,
+    };
+  });
 
   // Custom tooltip
   const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
@@ -82,7 +85,7 @@ const MetricChart: React.FC<MetricChartProps> = ({
   };
 
   // Choose chart type
-  const renderChart = (): React.ReactNode => {
+  const renderChart = (): JSX.Element => {
     switch (type) {
       case 'bar':
         return (

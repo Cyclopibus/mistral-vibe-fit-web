@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useActivities, useHealthCheck } from '../hooks/useApi';
 import ActivityCard from '../components/ActivityCard';
 import FilterBar from '../components/FilterBar';
-import { Plus, Search, Calendar, Activity as ActivityIcon, TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
+import { Plus, Search, Calendar, Activity as ActivityIcon, Clock, TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
 import { formatDate, formatDistance, formatDuration } from '../utils/formatters';
 import { Filters, Activity } from '../types';
 
@@ -27,7 +27,7 @@ const Activities: React.FC = () => {
   const [itemsPerPage, setItemsPerPage] = useState<number>(20);
 
   // Get available activity types
-  const activityTypes: string[] = [...new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))];
+  const activityTypes: string[] = Array.from(new Set(activities.map((a: any) => a.activity.activity_type).filter(Boolean))) as string[];
 
   // Filter and sort activities
   const filteredActivities = activities

@@ -68,21 +68,21 @@ export const useWidgetVisibility = (initialWidgets: WidgetVisibility = {}): UseW
   const [widgets, setWidgets] = useLocalStorage<WidgetVisibility>('fit-dashboard-widgets', initialWidgets);
 
   const toggleWidget = (widgetId: string): void => {
-    setWidgets(prev => ({
+    setWidgets((prev: WidgetVisibility) => ({
       ...prev,
       [widgetId]: !prev[widgetId]
     }));
   };
 
   const showWidget = (widgetId: string): void => {
-    setWidgets(prev => ({
+    setWidgets((prev: WidgetVisibility) => ({
       ...prev,
       [widgetId]: true
     }));
   };
 
   const hideWidget = (widgetId: string): void => {
-    setWidgets(prev => ({
+    setWidgets((prev: WidgetVisibility) => ({
       ...prev,
       [widgetId]: false
     }));
@@ -134,14 +134,14 @@ export const useFilters = (initialFilters: Filters = {}): UseFiltersReturn => {
   const [filters, setFilters] = useLocalStorage<Filters>('fit-dashboard-filters', initialFilters);
 
   const updateFilter = (key: string, value: any): void => {
-    setFilters(prev => ({
+    setFilters((prev: Filters) => ({
       ...prev,
       [key]: value
     }));
   };
 
   const updateMultipleFilters = (newFilters: Partial<Filters>): void => {
-    setFilters(prev => ({
+    setFilters((prev: Filters) => ({
       ...prev,
       ...newFilters
     }));

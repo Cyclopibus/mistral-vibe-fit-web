@@ -6,7 +6,7 @@ import MetricChart from '../components/MetricChart';
 import MetricList from '../components/MetricList';
 import { ArrowLeft, Calendar, Clock, MapPin, TrendingUp, TrendingDown, Download, Share2 } from 'lucide-react';
 import { formatDate, formatDistance, formatDuration, formatSpeed, formatPower, formatHeartRate, formatCadence, formatAltitude } from '../utils/formatters';
-import { ActivityData, BikeMetrics, StatsQueryParams, MetricChartData, Record, Session, Lap } from '../types';
+import { ActivityData, BikeMetrics, StatsQueryParams, MetricChartData, FitRecord, Session, Lap } from '../types';
 
 const ActivityDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -72,12 +72,12 @@ const ActivityDetail: React.FC = () => {
   const activityData: any = activity.activity;
   const sessions: Session[] = activity.sessions || [];
   const laps: Lap[] = activity.laps || [];
-  const records: Record[] = activity.records || [];
+  const records: FitRecord[] = activity.records || [];
 
   // Calculate statistics from records
   const getRecordStats = (metric: string): { min: number; max: number; avg: number; count: number } | null => {
     const values: number[] = records
-      .map((r: Record) => r[metric as keyof Record] as number)
+      .map((r: FitRecord) => r[metric as keyof FitRecord] as number)
       .filter((v: number | null): v is number => v !== null && v !== undefined);
     
     if (values.length === 0) return null;
@@ -93,10 +93,10 @@ const ActivityDetail: React.FC = () => {
   // Prepare chart data from records
   const getChartData = (metric: string): MetricChartData[] => {
     return records
-      .filter((r: Record) => r[metric as keyof Record] !== null && r[metric as keyof Record] !== undefined)
-      .map((record: Record, index: number) => ({
-        timestamp: record.timestamp,
-        [metric]: record[metric as keyof Record] as number,
+      .filter((r: FitRecord) => r[metric as keyof FitRecord] !== null && r[metric as keyof FitRecord] !== undefined)
+      .map((record: FitRecord, index: number) => ({
+        timestamp: record.timestamp || undefined,
+        [metric]: record[metric as keyof FitRecord] as number,
         index,
       }));
   };
@@ -104,7 +104,7 @@ const ActivityDetail: React.FC = () => {
   // Available metrics from records
   const availableMetrics: string[] = Object.keys(records[0] || {})
     .filter((key: string) => key !== 'id' && key !== 'timestamp')
-    .filter((key: string) => records.some((r: Record) => r[key as keyof Record] !== null && r[key as keyof Record] !== undefined));
+    .filter((key: string) => records.some((r: FitRecord) => r[key as keyof FitRecord] !== null && r[key as keyof FitRecord] !== undefined));
 
   return (
     <div className="space-y-6">
