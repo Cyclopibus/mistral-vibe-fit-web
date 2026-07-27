@@ -1,3 +1,9 @@
+# ⚠️ AI-GENERATED CODE - DO NOT USE AS EXAMPLE
+
+**WARNING**: This repository contains 100% AI-generated code created to test the code version of Mistral Vibe from the web. The code in this repository should **NOT** be used as examples, references, or templates for your own projects. It is purely experimental and may contain errors, anti-patterns, or incomplete implementations.
+
+---
+
 # FIT Metrics Dashboard
 
 A React-based dashboard application for visualizing Garmin FIT file data served by the [mistral-vibe-fit-api](https://github.com/Cyclopibus/mistral-vibe-fit-api).
@@ -111,7 +117,6 @@ project/
 │   │   ├── ActivityDetail.jsx
 │   │   ├── Dashboard.jsx
 │   │   ├── Settings.jsx
-│   │   ├── Trends.jsx
 │   │   └── Upload.jsx
 │   ├── services/              # API services
 │   │   └── api.js
